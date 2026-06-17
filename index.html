@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>继锋体育课时记录</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Badminton Course Manager</p>
+          <h1>继锋体育课时记录</h1>
+        </div>
+        <div class="topbar-actions">
+          <div id="adminState" class="admin-pill">未解锁管理</div>
+          <button id="unlockBtn" class="primary-btn" type="button">管理解锁</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="hero-copy">
+            <p>以课时为标准记录学员学习、教练授课和签到凭证。</p>
+            <div class="hero-note">
+              首期必须送T恤；其他装备或二期续费可在课程设置中折算为课时。
+            </div>
+          </div>
+          <div class="hero-metrics" aria-label="数据概览">
+            <div>
+              <strong id="metricStudents">0</strong>
+              <span>学员</span>
+            </div>
+            <div>
+              <strong id="metricCoaches">0</strong>
+              <span>教练</span>
+            </div>
+            <div>
+              <strong id="metricToday">0</strong>
+              <span>今日签到</span>
+            </div>
+            <div>
+              <strong id="metricProofs">0</strong>
+              <span>凭证记录</span>
+            </div>
+          </div>
+        </section>
+
+        <nav class="tabbar" aria-label="主菜单">
+          <button class="tab active" data-tab="people" type="button">人员库</button>
+          <button class="tab" data-tab="daily" type="button">每日记录</button>
+          <button class="tab" data-tab="stats" type="button">课时数据</button>
+          <button class="tab" data-tab="proofs" type="button">签到凭证</button>
+        </nav>
+
+        <section id="people" class="panel active-panel">
+          <div class="section-heading">
+            <div>
+              <h2>人员库</h2>
+              <p>学员、教练分开管理；编辑、删除和课程设置都需要管理口令。</p>
+            </div>
+            <button id="addPersonBtn" class="primary-btn admin-only" type="button">新增人员</button>
+          </div>
+
+          <div class="library-layout">
+            <div class="people-column">
+              <div class="column-title">
+                <h3>学员信息</h3>
+                <span id="studentCount">0人</span>
+              </div>
+              <div id="studentList" class="record-list empty-list"></div>
+            </div>
+            <div class="people-column">
+              <div class="column-title">
+                <h3>教练信息</h3>
+                <span id="coachCount">0人</span>
+              </div>
+              <div id="coachList" class="record-list empty-list"></div>
+            </div>
+          </div>
+
+          <div class="course-section">
+            <div class="section-heading compact">
+              <div>
+                <h2>课程栏目</h2>
+                <p>课程可新增、删除和修改；学员选择课程后自动参与完成度统计。</p>
+              </div>
+              <button id="addCourseBtn" class="secondary-btn admin-only" type="button">新增课程</button>
+            </div>
+            <div id="courseList" class="course-grid"></div>
+          </div>
+        </section>
+
+        <section id="daily" class="panel">
+          <div class="section-heading">
+            <div>
+              <h2>每日记录</h2>
+              <p>选择日期后给学员和教练签到；误点可取消签到。</p>
+            </div>
+            <label class="date-picker">
+              日期
+              <input id="dailyDate" type="date" />
+            </label>
+          </div>
+
+          <div class="daily-grid">
+            <div>
+              <div class="column-title">
+                <h3>学员签到</h3>
+                <span id="studentSignedCount">0次</span>
+              </div>
+              <div id="dailyStudents" class="record-list empty-list"></div>
+            </div>
+            <div>
+              <div class="column-title">
+                <h3>教练签到</h3>
+                <span id="coachSignedCount">0次</span>
+              </div>
+              <div id="dailyCoaches" class="record-list empty-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="stats" class="panel">
+          <div class="section-heading">
+            <div>
+              <h2>课时数据</h2>
+              <p>搜索姓名、电话或备注，可查看学习次数、课程完成度、教练授课次数和对应日期凭证。</p>
+            </div>
+            <div class="search-box">
+              <input id="statsSearch" type="search" placeholder="搜索学员或教练" />
+            </div>
+          </div>
+          <div id="statsResults" class="stats-results"></div>
+        </section>
+
+        <section id="proofs" class="panel">
+          <div class="section-heading">
+            <div>
+              <h2>签到凭证</h2>
+              <p>春季、秋季按固定四节课上传；暑假、寒假按每日上传。单次最多3张照片，保留500天。</p>
+            </div>
+          </div>
+
+          <div class="proof-toolbar">
+            <label>
+              学期
+              <select id="termSelect">
+                <option value="spring">春季学期</option>
+                <option value="summer">暑假</option>
+                <option value="autumn">秋季学期</option>
+                <option value="winter">寒假</option>
+              </select>
+            </label>
+            <label>
+              日期
+              <input id="proofDate" type="date" />
+            </label>
+            <label id="slotWrap">
+              课次
+              <select id="slotSelect"></select>
+            </label>
+          </div>
+
+          <div class="upload-panel">
+            <div>
+              <h3>上传授课凭证</h3>
+              <p id="proofHelp">选择当天授课照片，最多3张。</p>
+            </div>
+            <div class="upload-actions">
+              <input id="proofPhotos" type="file" accept="image/*" multiple />
+              <button id="saveProofBtn" class="primary-btn admin-only" type="button">保存凭证</button>
+            </div>
+          </div>
+
+          <div id="proofList" class="proof-list"></div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="adminDialog" class="modal">
+      <form method="dialog" class="modal-card" id="adminForm">
+        <div class="modal-head">
+          <h2>管理解锁</h2>
+          <button class="icon-btn dialog-close" aria-label="关闭" type="button">×</button>
+        </div>
+        <label>
+          管理口令
+          <input id="adminPassword" type="password" autocomplete="current-password" placeholder="请输入管理口令" />
+        </label>
+        <p id="adminError" class="form-error"></p>
+        <button class="primary-btn full-btn" value="default" type="submit">确认解锁</button>
+      </form>
+    </dialog>
+
+    <dialog id="personDialog" class="modal">
+      <form method="dialog" class="modal-card" id="personForm">
+        <div class="modal-head">
+          <h2 id="personModalTitle">新增人员</h2>
+          <button class="icon-btn dialog-close" aria-label="关闭" type="button">×</button>
+        </div>
+        <input id="personId" type="hidden" />
+        <label>
+          人员类型
+          <select id="personType">
+            <option value="student">学员</option>
+            <option value="coach">教练</option>
+          </select>
+        </label>
+        <label>
+          姓名
+          <input id="personName" type="text" required placeholder="请输入姓名" />
+        </label>
+        <label>
+          手机号
+          <input id="personPhone" type="tel" placeholder="可选" />
+        </label>
+        <label id="courseSelectWrap">
+          学员课程
+          <select id="personCourse"></select>
+        </label>
+        <label id="extraLessonsWrap">
+          额外课时
+          <input id="personExtraLessons" type="number" min="0" step="1" value="0" />
+        </label>
+        <label>
+          备注
+          <textarea id="personRemark" rows="3" placeholder="年龄、班级、装备赠送、续费转课时等"></textarea>
+        </label>
+        <button class="primary-btn full-btn" value="default" type="submit">保存人员</button>
+      </form>
+    </dialog>
+
+    <dialog id="courseDialog" class="modal">
+      <form method="dialog" class="modal-card" id="courseForm">
+        <div class="modal-head">
+          <h2 id="courseModalTitle">新增课程</h2>
+          <button class="icon-btn dialog-close" aria-label="关闭" type="button">×</button>
+        </div>
+        <input id="courseId" type="hidden" />
+        <label>
+          课程名称
+          <input id="courseName" type="text" required placeholder="如：一期" />
+        </label>
+        <label>
+          费用
+          <input id="coursePrice" type="number" min="0" step="1" required />
+        </label>
+        <label>
+          课时数量
+          <input id="courseLessons" type="number" min="0" step="1" required />
+        </label>
+        <label>
+          赠送/转化说明
+          <textarea id="courseGifts" rows="3" placeholder="如：送T恤、拍子；装备可转化课时"></textarea>
+        </label>
+        <button class="primary-btn full-btn" value="default" type="submit">保存课程</button>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
